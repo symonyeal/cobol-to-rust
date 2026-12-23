@@ -15,8 +15,9 @@ fn fixture_root() -> std::path::PathBuf {
     path.canonicalize().unwrap()
 }
 
+/// Safe relative accepts nested names and rejects traversal or roots.
 #[test]
-fn safe_relative_accepts_nested_names_and_rejects_traversal_or_roots() {
+fn safe_paths() {
     assert_eq!(
         safe_relative("folder/input.dat").unwrap().to_str(),
         Some("folder/input.dat")
@@ -37,8 +38,9 @@ fn safe_relative_accepts_nested_names_and_rejects_traversal_or_roots() {
     }
 }
 
+/// Verify all fails for blocked and missing required cases without profile.
 #[test]
-fn verify_all_fails_for_blocked_and_missing_required_cases_without_profile() {
+fn verify_all_blocked() {
     let root = fixture_root();
     fs::write(
         root.join("cases/required.json"),
@@ -61,8 +63,9 @@ fn verify_all_fails_for_blocked_and_missing_required_cases_without_profile() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// Assess rejects manifest with missing required fields.
 #[test]
-fn assess_rejects_manifest_with_missing_required_fields() {
+fn assess_manifest() {
     let root = fixture_root();
     fs::write(
         root.join("cases/bad.json"),

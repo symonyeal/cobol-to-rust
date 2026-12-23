@@ -11,8 +11,9 @@ fn zip(path: &Path, files: &[(&str, &[u8])]) {
     zip.finish().unwrap();
 }
 
+/// Retains duplicate provenance and reconciles serialized owner values.
 #[test]
-fn retains_duplicate_provenance_and_reconciles_serialized_owner_values() {
+fn duplicate_provenance() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("target/test-work/inventory")
         .join(std::process::id().to_string());

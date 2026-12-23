@@ -1,7 +1,8 @@
 use std::process::Command;
 
+/// Preserves reference arithmetic and argument conversion.
 #[test]
-fn preserves_reference_arithmetic_and_argument_conversion() {
+fn reference_arithmetic() {
     // Raw observations from baseline-packed-v2, unchanged Scott Stevenson source.
     for (args, stdout) in [
         (

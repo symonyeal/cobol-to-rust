@@ -38,8 +38,9 @@ pub fn run() -> Result<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// Preserves five bytes at field boundaries.
     #[test]
-    fn preserves_five_bytes_at_field_boundaries() {
+    fn field_boundaries() {
         for (cents, bytes) in [
             (0, *b" 0,00"),
             (1, *b" 0,01"),

@@ -54,8 +54,9 @@ pub fn run() -> Result<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// Preserves binary records and pads short tail.
     #[test]
-    fn preserves_binary_records_and_pads_short_tail() {
+    fn binary_records() {
         let mut bytes = vec![0; 80];
         bytes.extend([255, 0]);
         let result = records(&bytes);
@@ -65,8 +66,9 @@ mod tests {
         assert_eq!(result[1][79], b' ');
         assert!(records(&[]).is_empty());
     }
+    /// Sorts edited prices as characters and preserves tie order.
     #[test]
-    fn sorts_edited_prices_as_characters_and_preserves_tie_order() {
+    fn edited_prices() {
         let record = |name: u8, price: &[u8; 13], tag: u8| {
             let mut record = [b' '; 80];
             record[0] = name;

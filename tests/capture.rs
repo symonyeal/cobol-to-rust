@@ -50,8 +50,9 @@ fn child_emits_fixture() {
     }
 }
 
+/// Captures direct process bytes and before after tree.
 #[test]
-fn captures_direct_process_bytes_and_before_after_tree() {
+fn capture_bytes() {
     let dir = temp_dir("capture");
     fs::write(dir.join("input.dat"), [1, 2, 0]).unwrap();
     let mut env = BTreeMap::new();
@@ -115,8 +116,9 @@ fn capture_child(
     )
 }
 
+/// Drains large stdout and stderr concurrently.
 #[test]
-fn drains_large_stdout_and_stderr_concurrently() {
+fn concurrent_drain() {
     let dir = temp_dir("flood");
     let captured = capture_child(&dir, "flood", Duration::from_secs(15)).unwrap();
     assert!(captured.status.success);
@@ -127,8 +129,9 @@ fn drains_large_stdout_and_stderr_concurrently() {
     fs::remove_dir_all(dir).unwrap();
 }
 
+/// Returns child exit status and timeout as distinct outcomes.
 #[test]
-fn returns_child_exit_status_and_timeout_as_distinct_outcomes() {
+fn exit_and_timeout() {
     let dir = temp_dir("status");
     let exited = capture_child(&dir, "exit7", Duration::from_secs(15)).unwrap();
     assert_eq!(exited.status.code, Some(7));
@@ -141,8 +144,9 @@ fn returns_child_exit_status_and_timeout_as_distinct_outcomes() {
     fs::remove_dir_all(dir).unwrap();
 }
 
+/// Snapshots nested empty and binary files in sorted relative names.
 #[test]
-fn snapshots_nested_empty_and_binary_files_in_sorted_relative_names() {
+fn snapshot_names() {
     let dir = temp_dir("snapshot");
     fs::create_dir(dir.join("nested")).unwrap();
     fs::write(dir.join("z"), []).unwrap();
@@ -176,8 +180,9 @@ fn sample() -> Capture {
 
 type Mutation = Box<dyn Fn(&mut Capture)>;
 
+/// Comparator requires every byte and status to match.
 #[test]
-fn comparator_requires_every_byte_and_status_to_match() {
+fn comparator_exact() {
     let baseline = sample();
     assert!(compare(&baseline, &baseline).equal);
     let mut actual = baseline.clone();
@@ -217,8 +222,9 @@ fn assert_single_difference(
     result.differences.into_iter().next().unwrap()
 }
 
+/// Comparator reports each independent parity defect.
 #[test]
-fn comparator_reports_each_independent_parity_defect() {
+fn comparator_defects() {
     let expected = sample();
     let cases: Vec<(&str, Mutation)> = vec![
         ("stdout", Box::new(|c| c.stdout = b"same ".to_vec())),
@@ -295,8 +301,9 @@ fn comparator_reports_each_independent_parity_defect() {
     assert_single_difference(&ordered, &reordered, "stdout");
 }
 
+/// Comparator detects record reordering and duplicates.
 #[test]
-fn comparator_detects_record_reordering_and_duplicates() {
+fn comparator_reorder() {
     let mut expected = sample();
     expected.stdout = b"one\ntwo\nrepeat\nrepeat\n".to_vec();
     let mut actual = expected.clone();
@@ -307,9 +314,10 @@ fn comparator_detects_record_reordering_and_duplicates() {
     assert_eq!(result.differences[0].first_diff_offset, Some(0));
 }
 
+/// Snapshot rejects symlinks.
 #[cfg(unix)]
 #[test]
-fn snapshot_rejects_symlinks() {
+fn snapshot_symlinks() {
     use std::os::unix::fs::symlink;
     let dir = temp_dir("symlink");
     let target = dir.join("target");
@@ -319,9 +327,10 @@ fn snapshot_rejects_symlinks() {
     fs::remove_dir_all(dir).unwrap();
 }
 
+/// Snapshot rejects non utf8 names.
 #[cfg(unix)]
 #[test]
-fn snapshot_rejects_non_utf8_names() {
+fn snapshot_utf8() {
     use std::os::unix::ffi::OsStringExt;
     let dir = temp_dir("nonutf8");
     fs::write(dir.join(OsString::from_vec(vec![b'f', 0xff])), b"x").unwrap();

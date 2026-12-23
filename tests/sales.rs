@@ -19,8 +19,9 @@ fn lines(report: &[u8]) -> Vec<&[u8]> {
     report.split(|byte| *byte == b'\n').collect()
 }
 
+/// Preserves fixed report bytes and empty totals.
 #[test]
-fn preserves_fixed_report_bytes_and_empty_totals() {
+fn empty_report() {
     let output = report(b"", DATE).unwrap();
     assert_eq!(output.len(), 583);
     assert!(output.starts_with(
@@ -36,8 +37,9 @@ fn preserves_fixed_report_bytes_and_empty_totals() {
     );
 }
 
+/// Renders uninitialized zero and 35 cent group totals as captured.
 #[test]
-fn renders_uninitialized_zero_and_35_cent_group_totals_as_captured() {
+fn total_formats() {
     let empty = report(b"", DATE).unwrap();
     let empty_total = lines(&empty)
         .into_iter()
@@ -60,8 +62,9 @@ fn renders_uninitialized_zero_and_35_cent_group_totals_as_captured() {
     assert_eq!(&cents_total[58..71], b"$         .35");
 }
 
+/// Maps input fields pads partial record and keeps decimal format.
 #[test]
-fn maps_input_fields_pads_partial_record_and_keeps_decimal_format() {
+fn partial_record() {
     let full = record(b"001", b"ITEM 0001", 1, 100);
     let normal = report(&full, DATE).unwrap();
     let mut partial = full.clone();
@@ -78,8 +81,9 @@ fn maps_input_fields_pads_partial_record_and_keeps_decimal_format() {
     );
 }
 
+/// Preserves singleton group state bug and repeated name suppression.
 #[test]
-fn preserves_singleton_group_state_bug_and_repeated_name_suppression() {
+fn group_suppression() {
     let mut input = Vec::new();
     input.extend(record(b"001", b"FIRST", 1, 100));
     input.extend(record(b"002", b"SECOND", 1, 200));
@@ -100,8 +104,9 @@ fn preserves_singleton_group_state_bug_and_repeated_name_suppression() {
     );
 }
 
+/// Truncates pic destinations and inserts form feed after each 45th record.
 #[test]
-fn truncates_pic_destinations_and_inserts_form_feed_after_each_45th_record() {
+fn pic_truncation() {
     let mut input = Vec::new();
     for _ in 0..1_003 {
         input.extend(record(b"001", b"ITEM", 999, 10_000));
@@ -127,8 +132,9 @@ fn truncates_pic_destinations_and_inserts_form_feed_after_each_45th_record() {
     );
 }
 
+/// Retains embedded zeroes after first significant total digit.
 #[test]
-fn retains_embedded_zeroes_after_first_significant_total_digit() {
+fn embedded_zeroes() {
     for (rows, last_quantity, expected) in [
         (10, 10, b" 10000".as_slice()),
         (100, 101, b"100001".as_slice()),
